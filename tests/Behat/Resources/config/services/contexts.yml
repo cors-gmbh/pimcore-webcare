@@ -64,3 +64,20 @@ services:
             - '@doctrine.orm.entity_manager'
         tags:
             - { name: fob.context_service }
+
+    # Studio (profile ui_studio)
+
+    CORS\Bundle\WebCareBundle\Behat\Context\Ui\StudioApiContext:
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Element\Studio\StudioApiElementInterface'
+            - '@CoreShop\Bundle\TestBundle\Registry\ResourceRegistryInterface'
+            - '@doctrine.orm.entity_manager'
+        tags:
+            - { name: fob.context_service }
+
+    CORS\Bundle\WebCareBundle\Behat\Context\Ui\WebCareSettingsContext:
+        arguments:
+            - '@CoreShop\Bundle\TestBundle\Element\Studio\PanelElementInterface'
+            - '@CoreShop\Bundle\TestBundle\Element\Studio\MainNavigationElementInterface'
+        tags:
+            - { name: fob.context_service }

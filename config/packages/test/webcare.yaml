@@ -33,3 +33,9 @@ framework:
 pimcore:
     full_page_cache:
         enabled: false
+
+# Every Studio scenario logs in and loads Studio from 127.0.0.1, so a full ui_studio run exceeds the general limit of
+# the Studio API (500 requests a minute per client IP) and Studio shows "Rate limit exceeded" instead of the dashboard.
+pimcore_studio_backend:
+    rate_limiting:
+        enabled: false
