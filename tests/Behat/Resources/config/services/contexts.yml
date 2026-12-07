@@ -9,3 +9,58 @@ services:
         public: false
         tags:
             - { name: console.command }
+
+    CORS\Bundle\WebCareBundle\Behat\Service\FrontendPage:
+        arguments:
+            - '@kernel'
+
+    # The page of FrontendPage (config/routes/test/webcare.yaml)
+    CORS\Bundle\WebCareBundle\Behat\Controller\FrontendPageController:
+        arguments:
+            - '@twig'
+            - '@CORS\Bundle\WebCareBundle\Behat\Service\FrontendPage'
+        tags:
+            - { name: controller.service_arguments }
+
+    # Hooks
+
+    CORS\Bundle\WebCareBundle\Behat\Context\Hook\WebCareContext:
+        arguments:
+            - '@kernel'
+            - '@Pimcore\Extension\Bundle\PimcoreBundleManager'
+        tags:
+            - { name: fob.context_service }
+
+    # Setup
+
+    CORS\Bundle\WebCareBundle\Behat\Context\Setup\WebCareSiteContext:
+        arguments:
+            - '@doctrine.orm.entity_manager'
+        tags:
+            - { name: fob.context_service }
+
+    # Domain
+
+    CORS\Bundle\WebCareBundle\Behat\Context\Domain\WebCareSiteServiceContext:
+        arguments:
+            - '@CORS\Bundle\WebCareBundle\Service\Studio\WebCareSiteServiceInterface'
+            - '@CORS\Bundle\WebCareBundle\Repository\WebCareSiteRepository'
+            - '@doctrine.orm.entity_manager'
+            - '@event_dispatcher'
+        tags:
+            - { name: fob.context_service }
+
+    CORS\Bundle\WebCareBundle\Behat\Context\Domain\FrontendContext:
+        arguments:
+            - '@CORS\Bundle\WebCareBundle\Behat\Service\FrontendPage'
+        tags:
+            - { name: fob.context_service }
+
+    CORS\Bundle\WebCareBundle\Behat\Context\Domain\InstallerContext:
+        arguments:
+            - '@kernel'
+            - '@Pimcore\Extension\Bundle\PimcoreBundleManager'
+            - '@doctrine.dbal.default_connection'
+            - '@doctrine.orm.entity_manager'
+        tags:
+            - { name: fob.context_service }

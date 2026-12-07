@@ -1,0 +1,5 @@
+# Test environment only: the page the frontend scenarios request (tests/Behat/Controller/FrontendPageController.php).
+# Docs: docs/running-the-tests.md
+webcare_behat:
+    resource: ../../../tests/Behat/Controller/
+    type: attribute

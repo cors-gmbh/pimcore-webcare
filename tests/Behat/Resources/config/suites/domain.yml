@@ -1,0 +1,39 @@
+# Domain suites (profile `default`, features/domain): no browser, the kit's hooks and the contexts of this bundle.
+# The bundle's hook comes first: it reinstalls the bundle before the kit purges its table (DoctrineORMContext).
+default:
+    suites:
+        domain_webcare_installer:
+            contexts: &domain_contexts
+                - CORS\Bundle\WebCareBundle\Behat\Context\Hook\WebCareContext
+                - CoreShop\Bundle\TestBundle\Context\Hook\DoctrineORMContext
+                - CoreShop\Bundle\TestBundle\Context\Hook\PimcoreDaoContext
+
+                - CoreShop\Bundle\TestBundle\Context\Transform\SharedStorageContext
+                - CoreShop\Bundle\TestBundle\Context\Transform\DocumentContext
+                - CoreShop\Bundle\TestBundle\Context\Transform\SiteContext
+
+                - CoreShop\Bundle\TestBundle\Context\Setup\DocumentContext
+                - CoreShop\Bundle\TestBundle\Context\Setup\SiteContext
+                - CORS\Bundle\WebCareBundle\Behat\Context\Setup\WebCareSiteContext
+
+                - CORS\Bundle\WebCareBundle\Behat\Context\Domain\InstallerContext
+                - CORS\Bundle\WebCareBundle\Behat\Context\Domain\WebCareSiteServiceContext
+                - CORS\Bundle\WebCareBundle\Behat\Context\Domain\FrontendContext
+                - CoreShop\Bundle\TestBundle\Context\Domain\BackendAccessContext
+            filters:
+                tags: "@domain&&@webcare_installer"
+
+        domain_webcare_configuration:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@webcare_configuration"
+
+        domain_webcare_frontend:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@webcare_frontend"
+
+        domain_webcare_api:
+            contexts: *domain_contexts
+            filters:
+                tags: "@domain&&@webcare_api"
