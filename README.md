@@ -1,52 +1,89 @@
 [![CORS - One system. Down to the Core.](https://raw.githubusercontent.com/cors-gmbh/.github/refs/heads/main/cors-banner.jpg)](https://cors.gmbh)
 
-CORS WebCare Bundle
---------
+# cors/web-care
 
-WebCare - DataReporter Pimcore Integration (https://www.cookiebanner.at/)
+Integrates the [DataReporter WebCare](https://www.cookiebanner.at/) cookie banner, privacy notice and imprint into
+Pimcore. You store the WebCare IDs per Pimcore site in Pimcore Studio and render the scripts with Twig functions.
 
-# Installation
+## Features
 
-```bash
-composer require cors/web-care
+- One WebCare configuration per Pimcore site, plus one for the main site, managed in Pimcore Studio.
+- Twig functions that render the cookie banner, privacy notice, imprint and web document embeds for the current site.
+- Twig functions that return only the script/stylesheet URLs, for your own markup.
+- Own user permission `web_care_settings` for the settings screen and its API.
 
-bin/console pimcore:bundle:enable CORSWebCareBundle
-bin/console pimcore:bundle:install CORSWebCareBundle
+## Requirements
+
+| Package | Version |
+| --- | --- |
+| PHP | 8.4 or 8.5 |
+| `pimcore/pimcore` | `^2026.2` |
+| `pimcore/studio-backend-bundle` | `^2026.1` |
+| `pimcore/studio-ui-bundle` | `^2026.2` |
+| `doctrine/orm` | `^3.0` |
+
+Pimcore Studio is a hard requirement; Pimcore 2026 has no classic admin UI, so the bundle ships a Studio UI only.
+
+## Installation
+
+1. Require the bundle:
+
+   ```bash
+   composer require cors/web-care
+   ```
+
+2. Register it in `config/bundles.php`:
+
+   ```php
+   return [
+       // …
+       CORS\Bundle\WebCareBundle\CORSWebCareBundle::class => ['all' => true],
+   ];
+   ```
+
+3. Install it, then publish the Studio plugin:
+
+   ```bash
+   bin/console pimcore:bundle:install CORSWebCareBundle   # creates table cors_webcare_site and the permission
+   bin/console cache:clear                                # unpacks the Studio build archive
+   bin/console assets:install
+   ```
+
+4. Grant the `web_care_settings` permission (category *WebCare*) to the users or roles that maintain the
+   configuration.
+
+## Configuration
+
+1. In Pimcore Studio, open **System → Webcare Settings**.
+2. Every Pimcore site is listed, plus the main site as **Home**. Edit a row and enter the **Client ID**,
+   **Organization ID** and, if DataReporter gave you one, the **Website ID** from your WebCare account.
+3. Tick **Active** and save. By default the Twig functions use only active configurations.
+
+Users without the `web_care_settings` permission neither see the menu entry nor may call the API behind it.
+
+## Usage
+
+Render the cookie banner in your layout, for example in `<head>`:
+
+```twig
+{{ cors_webcare_cookie_banner() }}
 ```
 
-Pimcore Studio (`pimcore/studio-backend-bundle` and `pimcore/studio-ui-bundle`) is a hard
-requirement: the classic ExtJS admin UI no longer exists in Pimcore 2026, so this bundle ships a
-Studio UI only.
+Render the privacy notice or imprint on the corresponding document:
 
-# Configuration
+```twig
+{{ cors_webcare_privacy_v2() }}
+{{ cors_webcare_imprint_v2() }}
+```
 
- - Open Pimcore Studio
- - Open System -> Webcare Settings
- - Configure Client ID, Configuration ID and Website ID per Site or for your "Home" Site.
+Each function picks the active configuration of the current Pimcore site (or of the main site outside a site
+request) and outputs nothing if there is none.
 
-The menu entry is gated on the `web_care_settings` user permission, which the bundle installer
-creates. Users without that permission neither see the entry nor may call the API.
+## Documentation
 
-# Usage in Twig
+- [Twig functions](docs/01-twig-functions.md) – every function, its output and the DataReporter URLs it builds.
 
-This bundle provides several ways of integration. It comes with several twig functions:
-
-- **cors_webcare_config** Load the corresponding instance of `CORS\Bundle\WebCareBundle\Entity\WebCareSite` based on the current site you are on. Returns null when no config is set.
-- **cors_webcare_cookie_banner_css** Gives you the full path to Webcare's banner.css file
-- **cors_webcare_cookie_banner_js** Gives you the full path to Webcare's banner.js file
-- **cors_webcare_cookie_banner** Renders the banner.css and banner.js directly
-- **cors_webcare_privacy_js** Gives you the full path to Webcare's privacystatement.js file
-- **cors_webcare_privacy** Renders the privacystatement.js directly
-- **cors_webcare_privacy_v2_js** Gives you the full path to Webcare's privacystatement_v2.js file
-- **cors_webcare_privacy_v2** Renders the privacystatement_v2.js directly
-- **cors_webcare_imprint_js** Gives you the full path to Webcare's imprint.js file
-- **cors_webcare_imprint** Renders the cors_webcare_imprint_js.js directly
-- **cors_webcare_imprint_v2_js** Gives you the full path to Webcare's imprint_v2.js file
-- **cors_webcare_imprint_v2**: Renders the cors_webcare_imprint_v2.js directly
-- **cors_webcare_webdoc_v2_js**: Gives you the full path to Webcare's webdoc_v2.js file
-- **cors_webcare_webdoc_v2**: Renders the cors_webcare_webdoc_v2.js directly
-
-# Development
+## Development
 
 The repository doubles as a runnable Pimcore application on **Pimcore 2026 with Studio** (the
 CORS bundle template: `Kernel.php`, `bin/console`, `config/`, `dev/`, `docker-compose.yaml`
@@ -74,7 +111,7 @@ in `.env`; the Pimcore bundles are registered in `config/bundles.php`, the bundl
 development in `Kernel.php`.
 
 Pimcore 2026 refuses to boot without a registered instance: the instance identifier
-(`pimcore-webcare`) is committed in `.env`, and `PIMCORE_ENCRYPTION_SECRET` plus
+(`cors-pimcore-webcare`) is committed in `.env`, and `PIMCORE_ENCRYPTION_SECRET` plus
 `PIMCORE_PRODUCT_KEY` go into your uncommitted `.env.local`. Register the identifier at
 [license.pimcore.com](https://license.pimcore.com) to obtain them; CI reads the same three
 values from the repository secrets `PIMCORE_ENCRYPTION_SECRET`, `PIMCORE_INSTANCE_IDENTIFIER`
