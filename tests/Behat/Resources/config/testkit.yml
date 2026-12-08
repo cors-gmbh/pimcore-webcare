@@ -1,0 +1,14 @@
+core_shop_test:
+    # The widget the bundle adds to Studio (src/Resources/assets/pimcore-studio/src/modules/menu.tsx); the steps write it
+    # as "the CoreShop webcare settings panel", the group is for the step about all of them.
+    studio:
+        panels:
+            webcare settings:
+                path: [System, Webcare Settings]
+                widget: web-care-settings
+                permission: web_care_settings
+                group: webcare
+
+    # The configurations the Studio API requests name as {id:webcare configuration:<site>} (Ui\StudioApiContext).
+    resources:
+        webcare configuration: CORS\Bundle\WebCareBundle\Repository\WebCareSiteRepository

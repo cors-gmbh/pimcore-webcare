@@ -127,6 +127,10 @@ vendor/bin/phpstan analyse
 vendor/bin/psalm src
 ```
 
+The bundle is tested with Behat on CoreShop's testing kit: domain features for the installer, the
+configurations and the Twig functions, Studio features for the widget and the Studio API. How to install and run
+them is described in [Running the Tests](docs/running-the-tests.md).
+
 The Studio plugin is built with `npm run build` (see `package.json`); the build lands as an
 archive in `src/Resources/build-dist/` and is committed by the `Studio Frontend Build` workflow.
 
